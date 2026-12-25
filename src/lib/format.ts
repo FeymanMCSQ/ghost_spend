@@ -33,7 +33,8 @@ export function formatMultiple(value: number): string {
   return `${value.toFixed(1)}x`;
 }
 
-export function formatPayback(months: number | null): string {
+export function formatPayback(months: number | null, hasActiveBurn = true): string {
+  if (!hasActiveBurn) return "N/A";
   if (months === null) return "No payback";
   if (months === 0) return "Immediate";
   if (months > 36) return ">36 mo";

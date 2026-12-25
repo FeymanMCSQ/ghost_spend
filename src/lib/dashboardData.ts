@@ -30,7 +30,7 @@ export function buildHistoricalTrend(
   inputs: AuditInputs,
   results: AuditResults
 ): MonthlyTrendPoint[] {
-  const liveBurn = Math.max(500, Math.round(results.totalMonthlyBurn));
+  const liveBurn = Math.max(0, Math.round(results.totalMonthlyBurn));
   const liveValue = Math.max(0, Math.round(results.realizedAnnualValue / 12));
   const liveGhost = Math.max(0, Math.round(results.annualGhostSpend / 12));
   const liveAdoption = inputs.adoptionRate;
@@ -82,8 +82,9 @@ export function buildSeatUtilizationRows(
         if (generalLlmSeen >= 2) offset = -19;
       }
 
-      const utilizationPct = Math.max(14, Math.min(96, Math.round(inputs.adoptionRate + offset)));
-      const activeSeats = Math.round((item.seats * utilizationPct) / 100);
+      const targetPct = Math.max(0, Math.min(98, Math.round(inputs.adoptionRate + offset)));
+      const activeSeats = Math.round((item.seats * targetPct) / 100);
+      const utilizationPct = item.seats > 0 ? Math.round((activeSeats / item.seats) * 100) : 0;
       const inactiveSeats = Math.max(0, item.seats - activeSeats);
       const monthlyWaste = Math.round(inactiveSeats * item.pricePerSeat);
 
@@ -92,11 +93,11 @@ export function buildSeatUtilizationRows(
 
       let flagReason = "Healthy utilization";
       if (isOverlappingSecondary) {
-        flagReason = `Overlapping LLM (${inactiveSeats} idle seats)`;
+        flagReason = `Overlapping LLM (${inactiveSeats} idle seat${inactiveSeats === 1 ? "" : "s"})`;
       } else if (utilizationPct < 45) {
         flagReason = `Severe ghost seats (${inactiveSeats} inactive >30d)`;
       } else if (utilizationPct < 60) {
-        flagReason = `Underutilized (${inactiveSeats} seats below threshold)`;
+        flagReason = `Underutilized (${inactiveSeats} seat${inactiveSeats === 1 ? "" : "s"} below threshold)`;
       }
 
       return {

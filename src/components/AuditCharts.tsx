@@ -105,9 +105,12 @@ export function AuditCharts({ results }: AuditChartsProps) {
                 axisLine={false}
                 tickLine={false}
                 tick={{ fill: "#71717a", fontSize: 11 }}
-                tickFormatter={(v: number) =>
-                  v >= 1000 ? `$${Math.round(v / 1000)}k` : `$${v}`
-                }
+                tickFormatter={(v: number) => {
+                  if (v === 0) return "$0";
+                  if (v >= 10000) return `$${Math.round(v / 1000)}k`;
+                  if (v >= 1000) return `$${(v / 1000).toFixed(v % 1000 === 0 ? 0 : 1)}k`;
+                  return `$${Math.round(v)}`;
+                }}
               />
               <YAxis
                 type="category"

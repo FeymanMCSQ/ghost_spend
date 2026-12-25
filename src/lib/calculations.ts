@@ -67,7 +67,7 @@ export interface ToolBreakdownItem {
 export interface ActionRecommendation {
   id: string;
   priority: "High" | "Medium";
-  category: "Reclaim Waste" | "Eliminate Overlap" | "Unlock ROI";
+  category: "Reclaim Waste" | "Eliminate Overlap" | "Optimize Spend" | "Unlock ROI";
   title: string;
   detail: string;
   annualImpact: number;
@@ -345,9 +345,7 @@ export function calculateAudit(inputs: AuditInputs): AuditResults {
     totalAnnualBurn > 0 ? ((realizedAnnualValue - totalAnnualBurn) / totalAnnualBurn) * 100 : 0;
 
   let paybackMonths: number | null = null;
-  if (totalAnnualBurn === 0) {
-    paybackMonths = 0;
-  } else if (realizedAnnualValue > 0) {
+  if (totalAnnualBurn > 0 && realizedAnnualValue > 0) {
     paybackMonths = totalAnnualBurn / (realizedAnnualValue / 12);
   }
 
@@ -411,31 +409,37 @@ export function calculateAudit(inputs: AuditInputs): AuditResults {
 
   toolBreakdown.sort((a, b) => b.annualSpend - a.annualSpend);
 
-  // Automated 3-step Action Plan
-  const recommendations = buildActionPlan({
-    inputs,
-    enabledTools,
-    generalLlmTools,
-    unusedSeats,
-    unusedSeatWaste,
-    overlapSeats,
-    overlapPenalty,
-    annualApiSpend,
-    adoptionRate,
-    licensedUsers,
-    hoursSavedPerWeek,
-    hourlyRate,
-    realizationFactor,
-    toolBreakdown,
-  });
+  // Automated 3-step Action Plan (empty when stack has $0 active burn)
+  const recommendations =
+    totalAnnualBurn === 0
+      ? []
+      : buildActionPlan({
+          inputs,
+          enabledTools,
+          generalLlmTools,
+          unusedSeats,
+          unusedSeatWaste,
+          overlapSeats,
+          overlapPenalty,
+          annualApiSpend,
+          adoptionRate,
+          licensedUsers,
+          hoursSavedPerWeek,
+          hourlyRate,
+          realizationFactor,
+          toolBreakdown,
+        });
 
-  const totalSavingsFromFixes = recommendations
-    .filter((r) => r.impactType === "savings")
-    .reduce((sum, r) => sum + r.annualImpact, 0);
+  const totalSavingsFromFixes = Math.min(
+    totalAnnualBurn,
+    recommendations
+      .filter((r) => r.impactType === "savings")
+      .reduce((sum, r) => sum + r.annualImpact, 0)
+  );
 
   const projectedBurnAfterFixes = Math.max(0, totalAnnualBurn - totalSavingsFromFixes);
   const projectedRoiMultipleAfterFixes =
-    projectedBurnAfterFixes > 0 ? realizedAnnualValue / projectedBurnAfterFixes : roiMultiple;
+    projectedBurnAfterFixes > 0 ? realizedAnnualValue / projectedBurnAfterFixes : 0;
 
   return {
     monthlySeatSpend,
@@ -600,14 +604,13 @@ function buildActionPlan(ctx: {
       priority: unusedSeatWaste > 3000 ? "High" : "Medium",
       category: "Reclaim Waste",
       title: `Cut ${unusedSeats} unused seat${unusedSeats === 1 ? "" : "s"} across ${toolNames} to reclaim ${formatCompactUsd(unusedSeatWaste)}/yr immediately`,
-      detail: `At ${adoptionRate}% weekly active adoption, ${unusedSeats} paid licenses show zero weekly usage. Downgrade inactive accounts to free/pay-as-you-go tiers before Q2 renewal locks.`,
+      detail: `At ${adoptionRate}% weekly active adoption, ${unusedSeats} paid license${unusedSeats === 1 ? "" : "s"} show${unusedSeats === 1 ? "s" : ""} zero weekly usage. Downgrade inactive accounts to free/pay-as-you-go tiers before Q2 renewal locks.`,
       annualImpact: Math.round(unusedSeatWaste),
       impactType: "savings",
     });
   } else {
-    const governanceSavings = Math.round(
-      Math.max(600, enabledTools.reduce((s, t) => s + t.seats * t.pricePerSeat * 12, 0) * 0.08)
-    );
+    const annualSeatsTotal = enabledTools.reduce((s, t) => s + t.seats * t.pricePerSeat * 12, 0);
+    const governanceSavings = Math.round(Math.max(300, annualSeatsTotal * 0.08));
     recommendations.push({
       id: "auto-deprovision",
       priority: "Medium",
@@ -623,16 +626,15 @@ function buildActionPlan(ctx: {
   if (generalLlmTools.length >= 2 && overlapSeats > 0) {
     const primary = shortToolName(generalLlmTools[0].name);
     const secondary = shortToolName(generalLlmTools[1].name);
-    const fullConsolidationSavings = Math.round(
-      Math.max(overlapPenalty, overlapSeats * generalLlmTools[1].pricePerSeat * 12)
-    );
+    // Use incremental overlapPenalty (active portion only) so we never double-count idle seats already reclaimed in Action 1
+    const incrementalOverlapSavings = Math.round(overlapPenalty);
     recommendations.push({
       id: "consolidate-llms",
       priority: "High",
       category: "Eliminate Overlap",
-      title: `Consolidate ${overlapSeats} overlapping seat${overlapSeats === 1 ? "" : "s"} between ${primary} & ${secondary} to save ${formatCompactUsd(fullConsolidationSavings)}/yr`,
+      title: `Consolidate ${overlapSeats} overlapping seat${overlapSeats === 1 ? "" : "s"} between ${primary} & ${secondary} to save an additional ${formatCompactUsd(incrementalOverlapSavings)}/yr`,
       detail: `Running parallel general-purpose LLM subscriptions splits prompt libraries and creates duplicate seat spend. Standardize general staff on ${primary} and reserve ${secondary} strictly for verified power users via API.`,
-      annualImpact: fullConsolidationSavings,
+      annualImpact: incrementalOverlapSavings,
       impactType: "savings",
     });
   } else if (annualApiSpend >= 2400) {
@@ -640,7 +642,7 @@ function buildActionPlan(ctx: {
     recommendations.push({
       id: "optimize-api-routing",
       priority: "High",
-      category: "Eliminate Overlap",
+      category: "Optimize Spend",
       title: `Route routine LLM API calls to tiered mini/cached models to trim ${formatCompactUsd(apiSavings)}/yr`,
       detail: `Your API line item is ${formatCompactUsd(annualApiSpend)}/yr. Enabling prompt caching and routing classification/extraction tasks to lower-cost models typically cuts token spend by 30–35% without quality loss.`,
       annualImpact: apiSavings,
@@ -648,11 +650,11 @@ function buildActionPlan(ctx: {
     });
   } else {
     const highestBurn = toolBreakdown.find((t) => !t.isApi);
-    const annualDiscountSavings = Math.round((highestBurn?.annualSpend ?? 4000) * 0.16);
+    const annualDiscountSavings = Math.round((highestBurn?.annualSpend ?? 0) * 0.16);
     recommendations.push({
       id: "renegotiate-annual-tier",
       priority: "Medium",
-      category: "Eliminate Overlap",
+      category: "Optimize Spend",
       title: `Negotiate annual committed pricing on ${highestBurn ? shortToolName(highestBurn.name) : "core AI seats"} to recover ${formatCompactUsd(annualDiscountSavings)}/yr`,
       detail: `Once inactive seats are purged, shifting remaining verified active seats from monthly billing to annual enterprise terms typically captures 15–18% off list rates.`,
       annualImpact: annualDiscountSavings,

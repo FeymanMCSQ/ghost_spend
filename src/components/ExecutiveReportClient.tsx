@@ -65,6 +65,15 @@ export function ExecutiveReportClient() {
     setUnlocked(lead.unlocked);
   }, [isSample]);
 
+  useEffect(() => {
+    if (!gateOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setGateOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [gateOpen]);
+
   const results = useMemo(() => calculateAudit(inputs), [inputs]);
 
   const orgTitle =
@@ -103,8 +112,6 @@ export function ExecutiveReportClient() {
   };
 
   const handleGateSkip = () => {
-    saveReportLeadState({ unlocked: true, skipped: true });
-    setUnlocked(true);
     setGateOpen(false);
     downloadExecutiveAuditPdf(inputs, results);
   };
@@ -295,7 +302,7 @@ export function ExecutiveReportClient() {
                 </span>
               </p>
               <p className="mt-0.5 text-[11px] text-zinc-500 tabular-nums">
-                Payback: {formatPayback(results.paybackMonths)}
+                Payback: {formatPayback(results.paybackMonths, results.totalAnnualBurn > 0)}
               </p>
             </div>
           </section>
@@ -414,37 +421,44 @@ export function ExecutiveReportClient() {
             <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-700">
               Recommended Q1 Action Plan
             </h2>
-            <div className="mt-2.5 space-y-2.5">
-              {results.recommendations.map((rec, index) => (
-                <div
-                  key={rec.id}
-                  className="flex flex-col justify-between gap-2 rounded-lg border border-zinc-200 p-3.5 sm:flex-row sm:items-start"
-                >
-                  <div className="flex items-start gap-2.5">
-                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-zinc-950 font-mono text-[10px] font-semibold text-white">
-                      {index + 1}
-                    </span>
-                    <div>
-                      <p className="text-xs font-semibold text-zinc-950">{rec.title}</p>
-                      <p className="mt-0.5 text-[11px] leading-relaxed text-zinc-600">
-                        {rec.detail}
-                      </p>
-                    </div>
-                  </div>
-                  <span
-                    className={`shrink-0 self-start rounded border px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums ${
-                      rec.impactType === "savings"
-                        ? "border-rose-200 bg-rose-50 text-rose-700"
-                        : "border-emerald-200 bg-emerald-50 text-emerald-700"
-                    }`}
+            {results.recommendations.length === 0 ? (
+              <div className="mt-2.5 rounded-lg border border-dashed border-zinc-200 bg-zinc-50/70 p-4 text-xs text-zinc-500">
+                No active AI spend detected. Add subscriptions or API spend in the calculator to
+                generate Q1 cost and ROI recommendations.
+              </div>
+            ) : (
+              <div className="mt-2.5 space-y-2.5">
+                {results.recommendations.map((rec, index) => (
+                  <div
+                    key={rec.id}
+                    className="flex flex-col justify-between gap-2 rounded-lg border border-zinc-200 p-3.5 sm:flex-row sm:items-start"
                   >
-                    {rec.impactType === "savings"
-                      ? `Save ${formatCurrency(rec.annualImpact)}/yr`
-                      : `+${formatCurrency(rec.annualImpact)}/yr`}
-                  </span>
-                </div>
-              ))}
-            </div>
+                    <div className="flex items-start gap-2.5">
+                      <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-zinc-950 font-mono text-[10px] font-semibold text-white">
+                        {index + 1}
+                      </span>
+                      <div>
+                        <p className="text-xs font-semibold text-zinc-950">{rec.title}</p>
+                        <p className="mt-0.5 text-[11px] leading-relaxed text-zinc-600">
+                          {rec.detail}
+                        </p>
+                      </div>
+                    </div>
+                    <span
+                      className={`shrink-0 self-start rounded border px-2 py-0.5 font-mono text-[11px] font-semibold tabular-nums ${
+                        rec.impactType === "savings"
+                          ? "border-rose-200 bg-rose-50 text-rose-700"
+                          : "border-emerald-200 bg-emerald-50 text-emerald-700"
+                      }`}
+                    >
+                      {rec.impactType === "savings"
+                        ? `Save ${formatCurrency(rec.annualImpact)}/yr`
+                        : `+${formatCurrency(rec.annualImpact)}/yr`}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
           </section>
 
           {/* Bottom Pro CTA Banner Inside the Report */}

@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState } from "react";
-import { X, CheckCircle2, ArrowRight, ShieldCheck, Sparkles } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { X, CheckCircle2, ArrowRight, ChevronDown, ShieldCheck, Sparkles } from "lucide-react";
 import { saveWaitlistEntry } from "@/lib/storage";
 
 interface ProUpgradeModalProps {
@@ -31,6 +31,20 @@ export function ProUpgradeModal({
   const [companySize, setCompanySize] = useState(COMPANY_SIZES[1]);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSubmitted(false);
+        setEmail("");
+        setError("");
+        onClose();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -155,18 +169,21 @@ export function ProUpgradeModal({
                 >
                   Company Size
                 </label>
-                <select
-                  id="pro-company-size"
-                  value={companySize}
-                  onChange={(e) => setCompanySize(e.target.value)}
-                  className="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-950 focus:border-zinc-950 focus:outline-none focus:ring-1 focus:ring-zinc-950"
-                >
-                  {COMPANY_SIZES.map((size) => (
-                    <option key={size} value={size}>
-                      {size}
-                    </option>
-                  ))}
-                </select>
+                <div className="relative mt-1">
+                  <select
+                    id="pro-company-size"
+                    value={companySize}
+                    onChange={(e) => setCompanySize(e.target.value)}
+                    className="block w-full appearance-none rounded-lg border border-zinc-300 bg-white py-2 pl-3 pr-9 text-sm text-zinc-950 focus:border-zinc-950 focus:outline-none focus:ring-1 focus:ring-zinc-950"
+                  >
+                    {COMPANY_SIZES.map((size) => (
+                      <option key={size} value={size}>
+                        {size}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+                </div>
               </div>
 
               <button

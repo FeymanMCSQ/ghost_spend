@@ -138,7 +138,7 @@ export function downloadExecutiveAuditPdf(inputs: AuditInputs, results: AuditRes
     {
       label: "NET ROI & PAYBACK",
       value: `${formatMultiple(results.roiMultiple)} (${formatSignedPercent(results.netRoiPercent)})`,
-      sub: `Payback: ${formatPayback(results.paybackMonths)}`,
+      sub: `Payback: ${formatPayback(results.paybackMonths, results.totalAnnualBurn > 0)}`,
       color: results.roiMultiple >= 1.2 ? emerald700 : rose700,
     },
   ];
@@ -339,7 +339,7 @@ export function buildShareableSummaryText(inputs: AuditInputs, results: AuditRes
     `Total Annual AI Burn: ${formatCurrency(results.totalAnnualBurn)} (${formatCurrency(results.totalMonthlyBurn)}/mo)`,
     `Annual Ghost Spend (Waste): ${formatCurrency(results.annualGhostSpend)} (${formatPercent(results.ghostSpendPercentOfBurn)} of burn)`,
     `Realized Annual Value: ${formatCurrency(results.realizedAnnualValue)} (${inputs.realizationFactor}% hard-cost realization)`,
-    `Net ROI: ${formatMultiple(results.roiMultiple)} (${formatSignedPercent(results.netRoiPercent)}) | Payback: ${formatPayback(results.paybackMonths)}`,
+    `Net ROI: ${formatMultiple(results.roiMultiple)} (${formatSignedPercent(results.netRoiPercent)}) | Payback: ${formatPayback(results.paybackMonths, results.totalAnnualBurn > 0)}`,
     ``,
     `Top 3 Q1 Actions:`,
     ...results.recommendations.map((r, i) => `${i + 1}. ${r.title}`),

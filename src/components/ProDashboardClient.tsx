@@ -369,7 +369,7 @@ export function ProDashboardClient() {
               <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50/60 p-3 text-xs leading-relaxed text-amber-950">
                 <p className="font-semibold">
                   {flaggedRows.length > 0
-                    ? `${flaggedRows.length} tools exceeded 40% idle-seat threshold`
+                    ? `${flaggedRows.length} tool${flaggedRows.length === 1 ? "" : "s"} exceeded 40% idle-seat threshold`
                     : "Weekly seat hygiene check scheduled"}
                 </p>
                 <p className="mt-1 text-[11px] text-amber-900/90 tabular-nums">
@@ -390,7 +390,8 @@ export function ProDashboardClient() {
                 Seat Utilization &amp; Downgrade Flags
               </h2>
               <p className="mt-0.5 text-xs text-zinc-500">
-                Per-tool active seat ratio modeled from your current stack configuration
+                Simulated per-tool active seat telemetry weighted around your {inputs.adoptionRate}%
+                overall weekly adoption rate
               </p>
             </div>
             {flaggedRows.length > 0 && (
