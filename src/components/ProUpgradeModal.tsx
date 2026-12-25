@@ -1,0 +1,190 @@
+"use client";
+
+import React, { useState } from "react";
+import { X, CheckCircle2, ArrowRight, ShieldCheck, Sparkles } from "lucide-react";
+import { saveWaitlistEntry } from "@/lib/storage";
+
+interface ProUpgradeModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  source?: string;
+  headline?: string;
+  subtitle?: string;
+}
+
+const COMPANY_SIZES = [
+  "1–15 employees",
+  "16–50 employees",
+  "51–150 employees",
+  "151–500 employees",
+  "500+ employees",
+];
+
+export function ProUpgradeModal({
+  isOpen,
+  onClose,
+  source = "general",
+  headline = "Upgrade to StackROI Pro",
+  subtitle = "Automate monthly AI spend audits, catch ghost seats via Slack alerts, and upload Stripe/corporate card CSVs for $39/mo.",
+}: ProUpgradeModalProps) {
+  const [email, setEmail] = useState("");
+  const [companySize, setCompanySize] = useState(COMPANY_SIZES[1]);
+  const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState("");
+
+  if (!isOpen) return null;
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const trimmed = email.trim();
+    if (!trimmed || !trimmed.includes("@") || !trimmed.includes(".")) {
+      setError("Please enter a valid work email address.");
+      return;
+    }
+    setError("");
+    saveWaitlistEntry({
+      email: trimmed,
+      companySize,
+      source,
+      createdAt: new Date().toISOString(),
+    });
+    setSubmitted(true);
+  };
+
+  const handleClose = () => {
+    setSubmitted(false);
+    setEmail("");
+    setError("");
+    onClose();
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-zinc-950/60 p-4 backdrop-blur-sm no-print"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="pro-modal-title"
+    >
+      <div className="relative w-full max-w-md overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-2xl">
+        <button
+          type="button"
+          onClick={handleClose}
+          className="absolute right-4 top-4 rounded-md p-1.5 text-zinc-400 transition hover:bg-zinc-100 hover:text-zinc-700"
+          aria-label="Close modal"
+        >
+          <X className="h-4 w-4" />
+        </button>
+
+        {submitted ? (
+          <div className="p-7 text-center">
+            <div className="mx-auto mb-4 flex h-11 w-11 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 ring-1 ring-emerald-200">
+              <CheckCircle2 className="h-5 w-5" />
+            </div>
+            <h3 className="text-lg font-semibold tracking-tight text-zinc-950">
+              Early access reserved
+            </h3>
+            <p className="mt-2 text-sm leading-relaxed text-zinc-600">
+              We&apos;ve locked in the <span className="font-semibold text-zinc-900 tabular-nums">$39/mo</span>{" "}
+              founding rate for <span className="font-medium text-zinc-900">{email}</span> ({companySize}).
+              Your onboarding link and CSV importer invite will arrive shortly.
+            </p>
+            <button
+              type="button"
+              onClick={handleClose}
+              className="mt-6 inline-flex w-full items-center justify-center rounded-lg bg-zinc-950 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-zinc-800"
+            >
+              Return to StackROI
+            </button>
+          </div>
+        ) : (
+          <div className="p-6 sm:p-7">
+            <div className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-1 text-xs font-medium text-zinc-700">
+              <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
+              <span>Pro Tracker • $39/mo flat</span>
+            </div>
+
+            <h3
+              id="pro-modal-title"
+              className="mt-3 text-xl font-semibold tracking-tight text-zinc-950"
+            >
+              {headline}
+            </h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-zinc-600">{subtitle}</p>
+
+            <div className="mt-4 rounded-lg border border-zinc-200 bg-zinc-50/80 p-3.5">
+              <ul className="space-y-2 text-xs text-zinc-700">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                  <span>Monthly spend &amp; seat utilization tracking across all departments</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                  <span>Automated Slack &amp; email alerts when ghost seats exceed 15%</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600" />
+                  <span>1-click Stripe, Ramp, Brex &amp; corporate card CSV billing ingestion</span>
+                </li>
+              </ul>
+            </div>
+
+            <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
+              <div>
+                <label
+                  htmlFor="pro-work-email"
+                  className="block text-xs font-medium text-zinc-700"
+                >
+                  Work Email
+                </label>
+                <input
+                  id="pro-work-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="alex@company.com"
+                  className="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:outline-none focus:ring-1 focus:ring-zinc-950"
+                />
+                {error && <p className="mt-1 text-xs text-rose-600">{error}</p>}
+              </div>
+
+              <div>
+                <label
+                  htmlFor="pro-company-size"
+                  className="block text-xs font-medium text-zinc-700"
+                >
+                  Company Size
+                </label>
+                <select
+                  id="pro-company-size"
+                  value={companySize}
+                  onChange={(e) => setCompanySize(e.target.value)}
+                  className="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-950 focus:border-zinc-950 focus:outline-none focus:ring-1 focus:ring-zinc-950"
+                >
+                  {COMPANY_SIZES.map((size) => (
+                    <option key={size} value={size}>
+                      {size}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <button
+                type="submit"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-950 px-4 py-2.5 text-sm font-medium text-white shadow-subtle transition hover:bg-zinc-800"
+              >
+                <span>Request Pro Early Access</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </form>
+
+            <div className="mt-3.5 flex items-center justify-center gap-1.5 text-[11px] text-zinc-500">
+              <ShieldCheck className="h-3.5 w-3.5 text-zinc-400" />
+              <span>No credit card required today. Cancel anytime.</span>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
