@@ -50,8 +50,12 @@ export function ConnectAiBanner() {
   const handleConnect = async (target: "claude" | "chatgpt") => {
     await copyMcpUrl();
     if (target === "claude") {
-      window.open("https://claude.ai/customize/connectors", "_blank", "noopener,noreferrer");
-      showToast("MCP URL copied! Click '+ Add custom connector' and paste.");
+      window.open(
+        "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=GhostSpend&connectorUrl=https%3A%2F%2Fghost-spend-fawn.vercel.app%2Fapi%2Fmcp",
+        "_blank",
+        "noopener,noreferrer"
+      );
+      showToast("Opening Claude with GhostSpend pre-filled — just click Add!");
     } else {
       window.open("https://chatgpt.com", "_blank", "noopener,noreferrer");
       showToast("MCP URL copied! Open Plugins → Add custom MCP server and paste.");
