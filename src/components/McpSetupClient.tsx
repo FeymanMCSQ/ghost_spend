@@ -5,15 +5,19 @@ import Link from "next/link";
 import {
   ArrowRight,
   Check,
+  CheckCircle2,
   Copy,
   FileText,
   Plug,
   Sparkles,
   Terminal,
   Wrench,
+  X,
 } from "lucide-react";
 
 const MCP_ENDPOINT_URL = "https://ghost-spend-fawn.vercel.app/api/mcp";
+const CLAUDE_DEEP_LINK =
+  "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=GhostSpend&connectorUrl=https%3A%2F%2Fghost-spend-fawn.vercel.app%2Fapi%2Fmcp";
 
 const CURSOR_CONFIG_SNIPPET = JSON.stringify(
   {
@@ -50,6 +54,7 @@ const EXAMPLE_PROMPTS = [
 
 export function McpSetupClient() {
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
   const handleCopy = async (id: string, value: string) => {
     try {
@@ -66,6 +71,18 @@ export function McpSetupClient() {
     setTimeout(() => {
       setCopiedId((current) => (current === id ? null : current));
     }, 2200);
+  };
+
+  const handleOneClickConnect = async (target: "claude" | "chatgpt") => {
+    await handleCopy("endpoint", MCP_ENDPOINT_URL);
+    if (target === "claude") {
+      window.open(CLAUDE_DEEP_LINK, "_blank", "noopener,noreferrer");
+      setToastMessage("Opening Claude with GhostSpend pre-filled — just click Add!");
+    } else {
+      window.open("https://chatgpt.com", "_blank", "noopener,noreferrer");
+      setToastMessage("MCP URL copied! Open Plugins → Add custom MCP server and paste.");
+    }
+    setTimeout(() => setToastMessage(null), 6000);
   };
 
   return (
@@ -106,20 +123,41 @@ export function McpSetupClient() {
               <button
                 type="button"
                 onClick={() => handleCopy("endpoint", MCP_ENDPOINT_URL)}
-                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-zinc-950 px-4 py-2.5 text-xs font-semibold text-white shadow-subtle transition hover:bg-zinc-800 sm:text-sm"
+                className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-900 shadow-subtle transition hover:border-zinc-950 hover:bg-zinc-50 sm:text-sm"
               >
                 {copiedId === "endpoint" ? (
                   <>
-                    <Check className="h-4 w-4 text-emerald-400" />
-                    <span>Copied URL</span>
+                    <Check className="h-4 w-4 text-emerald-600" />
+                    <span className="text-emerald-700">Copied URL</span>
                   </>
                 ) : (
                   <>
-                    <Copy className="h-4 w-4" />
+                    <Copy className="h-4 w-4 text-zinc-500" />
                     <span>Copy MCP Server URL</span>
                   </>
                 )}
               </button>
+            </div>
+
+            {/* 1-Click Direct Connectors */}
+            <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-zinc-200/80 pt-4">
+              <button
+                type="button"
+                onClick={() => handleOneClickConnect("claude")}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-4 py-2 text-xs font-semibold text-white shadow-subtle transition hover:bg-zinc-800 sm:text-sm"
+              >
+                <span>Connect to Claude →</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleOneClickConnect("chatgpt")}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-xs font-semibold text-zinc-900 shadow-subtle transition hover:border-zinc-950 hover:bg-zinc-50 sm:text-sm"
+              >
+                <span>Connect to ChatGPT →</span>
+              </button>
+              <span className="text-[11px] text-zinc-500">
+                Opens Claude with GhostSpend pre-filled or copies the MCP URL for ChatGPT.
+              </span>
             </div>
           </div>
         </div>
@@ -390,6 +428,30 @@ export function McpSetupClient() {
           </Link>
         </section>
       </div>
+
+      {toastMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 right-5 z-50 flex max-w-sm items-start gap-2.5 rounded-xl border border-zinc-800 bg-zinc-950 px-4 py-3 text-xs text-white shadow-2xl no-print"
+        >
+          <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
+          <div className="min-w-0 flex-1">
+            <p className="font-medium leading-relaxed text-zinc-100">{toastMessage}</p>
+            <p className="mt-0.5 truncate font-mono text-[10px] text-zinc-400">
+              {MCP_ENDPOINT_URL}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setToastMessage(null)}
+            aria-label="Close notification"
+            className="rounded p-0.5 text-zinc-400 transition hover:bg-zinc-800 hover:text-white"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }
