@@ -18,6 +18,7 @@ import {
 const MCP_ENDPOINT_URL = "https://ghost-spend-fawn.vercel.app/api/mcp";
 const CLAUDE_DEEP_LINK =
   "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=GhostSpend&connectorUrl=https%3A%2F%2Fghost-spend-fawn.vercel.app%2Fapi%2Fmcp";
+const CHATGPT_URL = "https://chatgpt.com";
 
 const CURSOR_CONFIG_SNIPPET = JSON.stringify(
   {
@@ -73,13 +74,11 @@ export function McpSetupClient() {
     }, 2200);
   };
 
-  const handleOneClickConnect = async (target: "claude" | "chatgpt") => {
-    await handleCopy("endpoint", MCP_ENDPOINT_URL);
+  const handleOneClickConnect = (target: "claude" | "chatgpt") => {
+    void handleCopy("endpoint", MCP_ENDPOINT_URL);
     if (target === "claude") {
-      window.open(CLAUDE_DEEP_LINK, "_blank", "noopener,noreferrer");
       setToastMessage("Opening Claude with GhostSpend pre-filled — just click Add!");
     } else {
-      window.open("https://chatgpt.com", "_blank", "noopener,noreferrer");
       setToastMessage("MCP URL copied! Open Plugins → Add custom MCP server and paste.");
     }
     setTimeout(() => setToastMessage(null), 6000);
@@ -141,20 +140,24 @@ export function McpSetupClient() {
 
             {/* 1-Click Direct Connectors */}
             <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-zinc-200/80 pt-4">
-              <button
-                type="button"
+              <a
+                href={CLAUDE_DEEP_LINK}
+                target="_blank"
+                rel="noopener noreferrer"
                 onClick={() => handleOneClickConnect("claude")}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-4 py-2 text-xs font-semibold text-white shadow-subtle transition hover:bg-zinc-800 sm:text-sm"
               >
                 <span>Connect to Claude →</span>
-              </button>
-              <button
-                type="button"
+              </a>
+              <a
+                href={CHATGPT_URL}
+                target="_blank"
+                rel="noopener noreferrer"
                 onClick={() => handleOneClickConnect("chatgpt")}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-xs font-semibold text-zinc-900 shadow-subtle transition hover:border-zinc-950 hover:bg-zinc-50 sm:text-sm"
               >
                 <span>Connect to ChatGPT →</span>
-              </button>
+              </a>
               <span className="text-[11px] text-zinc-500">
                 Opens Claude with GhostSpend pre-filled or copies the MCP URL for ChatGPT.
               </span>

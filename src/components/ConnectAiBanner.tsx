@@ -4,6 +4,9 @@ import React, { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Plug, X } from "lucide-react";
 
 const MCP_URL = "https://ghost-spend-fawn.vercel.app/api/mcp";
+const CLAUDE_DEEP_LINK =
+  "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=GhostSpend&connectorUrl=https%3A%2F%2Fghost-spend-fawn.vercel.app%2Fapi%2Fmcp";
+const CHATGPT_URL = "https://chatgpt.com";
 const DISMISS_STORAGE_KEY = "ghostspend_connect_ai_banner_dismissed";
 
 export function ConnectAiBanner() {
@@ -47,17 +50,11 @@ export function ConnectAiBanner() {
     }, 6000);
   };
 
-  const handleConnect = async (target: "claude" | "chatgpt") => {
-    await copyMcpUrl();
+  const handleConnectClick = (target: "claude" | "chatgpt") => {
+    void copyMcpUrl();
     if (target === "claude") {
-      window.open(
-        "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=GhostSpend&connectorUrl=https%3A%2F%2Fghost-spend-fawn.vercel.app%2Fapi%2Fmcp",
-        "_blank",
-        "noopener,noreferrer"
-      );
       showToast("Opening Claude with GhostSpend pre-filled — just click Add!");
     } else {
-      window.open("https://chatgpt.com", "_blank", "noopener,noreferrer");
       showToast("MCP URL copied! Open Plugins → Add custom MCP server and paste.");
     }
   };
@@ -90,20 +87,24 @@ export function ConnectAiBanner() {
 
             <div className="flex w-full items-center justify-between gap-2 lg:w-auto lg:justify-end">
               <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleConnect("claude")}
+                <a
+                  href={CLAUDE_DEEP_LINK}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => handleConnectClick("claude")}
                   className="inline-flex items-center rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-zinc-950 transition hover:bg-zinc-200"
                 >
                   Connect to Claude →
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleConnect("chatgpt")}
+                </a>
+                <a
+                  href={CHATGPT_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => handleConnectClick("chatgpt")}
                   className="inline-flex items-center rounded-md border border-zinc-700 bg-zinc-900 px-3 py-1.5 text-xs font-medium text-zinc-100 transition hover:border-zinc-500 hover:bg-zinc-800"
                 >
                   Connect to ChatGPT →
-                </button>
+                </a>
               </div>
 
               <button
