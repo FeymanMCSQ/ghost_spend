@@ -9,6 +9,7 @@ import {
   buildHistoricalTrend,
   buildSeatUtilizationRows,
 } from "../src/lib/dashboardData";
+import { auditBillingCsv } from "../src/lib/csvAudit";
 
 function cloneTools(
   overrides: Record<string, { enabled: boolean; seats?: number; pricePerSeat?: number }>
@@ -212,4 +213,37 @@ test("Profile D (Zero / Edge Case): 0 seats, $0 API, 0% adoption returns gracefu
   assert.equal(results.benchmarkScore, 0);
   assert.equal(results.benchmarkTier.percentileLabel, "Unscored");
   assert.equal(results.recommendations.length, 0);
+});
+
+test("auditBillingCsv: detects AI vendors & API charges from corporate card CSV, ignores non-AI noise, flags LLM overlap", () => {
+  const sampleCsv = [
+    "Date,Merchant,Amount",
+    "2026-01-03,OPENAI *CHATGPT TEAM,$750.00",
+    "2026-01-04,UBER TRIP SAN FRANCISCO,$42.50",
+    "2026-01-06,ANTHROPIC *CLAUDE TEAM,$600.00",
+    "2026-01-09,OPENAI *API USAGE,$450.00",
+    "2026-01-12,CURSOR ANYSPHERE INC,$400.00",
+    "2026-01-15,STARBUCKS STORE 1029,$18.25",
+  ].join("\n");
+
+  const summary = auditBillingCsv({
+    csvContent: sampleCsv,
+    teamSize: 25,
+    department: "Agency/General",
+  });
+
+  assert.equal(summary.totalRowsParsed, 6);
+  assert.equal(summary.matchedAiTransactions, 4);
+  assert.equal(summary.ignoredNonAiRows, 2);
+  assert.equal(summary.dateRange.monthsCovered, 1);
+
+  // Total monthly AI burn = 750 + 600 + 450 + 400 = $2,200/mo -> $26,400/yr
+  assert.equal(summary.auditResults.totalMonthlyBurn, 2200);
+  assert.equal(summary.auditResults.totalAnnualBurn, 26400);
+  assert.equal(summary.auditResults.monthlyApiSpend, 450);
+
+  // Should detect overlapping ChatGPT + Claude general LLM subscriptions
+  assert.equal(summary.auditResults.hasGeneralLlmOverlap, true);
+  assert.ok(summary.auditResults.annualGhostSpend > 0);
+  assertAllFiniteNumbers(summary.auditResults);
 });

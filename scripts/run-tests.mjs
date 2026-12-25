@@ -25,6 +25,7 @@ try {
       "--outDir",
       outDir,
       "src/lib/calculations.ts",
+      "src/lib/csvAudit.ts",
       "src/lib/dashboardData.ts",
       "tests/calculations.test.ts",
     ],

@@ -30,6 +30,12 @@ const EXAMPLE_PROMPTS = [
       "Use NullSeat to audit my 25-person agency paying for 25 ChatGPT Team seats, 20 Claude Team seats, and $500/mo in API spend.",
   },
   {
+    id: "csv-audit",
+    label: "Real Billing CSV Audit (Zero Manual Entry)",
+    prompt:
+      "Use NullSeat's audit_billing_csv tool on this corporate card CSV for my 30-person team to find every AI charge, duplicate LLM subscription, and our annual ghost spend: [paste Ramp / Brex / Stripe CSV here]",
+  },
+  {
     id: "eng-roi",
     label: "Lean Engineering ROI Check",
     prompt:
@@ -398,7 +404,7 @@ export function McpSetupClient() {
             </h2>
           </div>
 
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <div className="mt-4 grid gap-4 md:grid-cols-3">
             <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-subtle">
               <code className="rounded bg-zinc-950 px-2 py-1 font-mono text-xs font-semibold text-white">
                 audit_ai_spend
@@ -409,8 +415,26 @@ export function McpSetupClient() {
                 tier, and a quantified Q1 action plan.
               </p>
               <p className="mt-3 font-mono text-[11px] text-zinc-500">
-                Inputs: teamSize, department, tools[], monthlyApiSpend, adoptionRate?,
-                hoursSavedPerWeek?, realizationFactor?, blendedHourlyRate?
+                Inputs: teamSize, department, tools[], monthlyApiSpend, CFO assumptions?
+              </p>
+            </div>
+
+            <div className="rounded-xl border border-emerald-200/90 bg-emerald-50/20 p-5 shadow-subtle">
+              <div className="flex items-center justify-between gap-2">
+                <code className="rounded bg-zinc-950 px-2 py-1 font-mono text-xs font-semibold text-white">
+                  audit_billing_csv
+                </code>
+                <span className="rounded bg-emerald-100 px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase text-emerald-800">
+                  Real Spend
+                </span>
+              </div>
+              <p className="mt-3 text-xs leading-relaxed text-zinc-600">
+                Parses pasted Ramp, Brex, Stripe, Mercury, or Amex CSV statements to auto-detect
+                25+ AI vendors &amp; API charges, normalize multi-month statements, flag duplicate
+                LLMs, and compute exact ghost spend with zero manual entry.
+              </p>
+              <p className="mt-3 font-mono text-[11px] text-zinc-500">
+                Inputs: csvContent, teamSize, department?, monthsCovered?
               </p>
             </div>
 
@@ -419,12 +443,12 @@ export function McpSetupClient() {
                 get_2026_ai_benchmarks
               </code>
               <p className="mt-3 text-xs leading-relaxed text-zinc-600">
-                Returns the 2026 enterprise AI adoption and ROI benchmarks (89% adoption, 37% seeing
-                EBIT impact, 6% high performers) along with tier scoring thresholds and ghost-seat
-                waste baselines.
+                Returns 2026 enterprise AI adoption &amp; ROI cohorts (89% adoption, 37% EBIT
+                impact, 6% high performers) with cited McKinsey &amp; Zylo benchmark sources and
+                transparent CFO formulas.
               </p>
               <p className="mt-3 font-mono text-[11px] text-zinc-500">
-                Inputs: none (read-only benchmark dataset)
+                Inputs: none (read-only benchmark dataset + sources)
               </p>
             </div>
           </div>
