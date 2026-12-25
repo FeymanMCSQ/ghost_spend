@@ -3,19 +3,28 @@
 import React, { useEffect, useRef, useState } from "react";
 import { CheckCircle2, Plug, X } from "lucide-react";
 
-const MCP_URL = "https://ghost-spend-fawn.vercel.app/api/mcp";
-const CLAUDE_DEEP_LINK =
-  "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=GhostSpend&connectorUrl=https%3A%2F%2Fghost-spend-fawn.vercel.app%2Fapi%2Fmcp";
+const DEFAULT_ORIGIN = (process.env.NEXT_PUBLIC_APP_URL || "https://nullseat.com").replace(
+  /\/$/,
+  ""
+);
 const CHATGPT_URL = "https://chatgpt.com";
-const DISMISS_STORAGE_KEY = "ghostspend_connect_ai_banner_dismissed";
+const DISMISS_STORAGE_KEY = "nullseat_connect_ai_banner_dismissed";
+
+function buildClaudeDeepLink(mcpUrl: string): string {
+  return `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=NullSeat&connectorUrl=${encodeURIComponent(mcpUrl)}`;
+}
 
 export function ConnectAiBanner() {
   const [dismissed, setDismissed] = useState(false);
+  const [mcpUrl, setMcpUrl] = useState(`${DEFAULT_ORIGIN}/api/mcp`);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     try {
+      if (window.location.origin && !window.location.origin.includes("localhost")) {
+        setMcpUrl(`${window.location.origin}/api/mcp`);
+      }
       if (window.sessionStorage.getItem(DISMISS_STORAGE_KEY) === "1") {
         setDismissed(true);
       }
@@ -29,10 +38,10 @@ export function ConnectAiBanner() {
 
   const copyMcpUrl = async () => {
     try {
-      await navigator.clipboard.writeText(MCP_URL);
+      await navigator.clipboard.writeText(mcpUrl);
     } catch {
       const textarea = document.createElement("textarea");
-      textarea.value = MCP_URL;
+      textarea.value = mcpUrl;
       textarea.style.position = "fixed";
       textarea.style.opacity = "0";
       document.body.appendChild(textarea);
@@ -53,7 +62,7 @@ export function ConnectAiBanner() {
   const handleConnectClick = (target: "claude" | "chatgpt") => {
     void copyMcpUrl();
     if (target === "claude") {
-      showToast("Opening Claude with GhostSpend pre-filled — just click Add!");
+      showToast("Opening Claude with NullSeat pre-filled — just click Add!");
     } else {
       showToast("MCP URL copied! Open Plugins → Add custom MCP server and paste.");
     }
@@ -80,7 +89,7 @@ export function ConnectAiBanner() {
               <p className="text-xs leading-relaxed text-zinc-200">
                 Prefer to chat instead of filling out forms?{" "}
                 <span className="font-medium text-white">
-                  Connect GhostSpend to your AI and audit your stack in seconds.
+                  Connect NullSeat to your AI and audit your stack in seconds.
                 </span>
               </p>
             </div>
@@ -88,7 +97,7 @@ export function ConnectAiBanner() {
             <div className="flex w-full items-center justify-between gap-2 lg:w-auto lg:justify-end">
               <div className="flex flex-wrap items-center gap-2">
                 <a
-                  href={CLAUDE_DEEP_LINK}
+                  href={buildClaudeDeepLink(mcpUrl)}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => handleConnectClick("claude")}
@@ -130,7 +139,7 @@ export function ConnectAiBanner() {
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
           <div className="min-w-0 flex-1">
             <p className="font-medium leading-relaxed text-zinc-100">{toastMessage}</p>
-            <p className="mt-0.5 truncate font-mono text-[10px] text-zinc-400">{MCP_URL}</p>
+            <p className="mt-0.5 truncate font-mono text-[10px] text-zinc-400">{mcpUrl}</p>
           </div>
           <button
             type="button"

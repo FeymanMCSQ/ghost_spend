@@ -17,7 +17,7 @@ import {
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const AUDIT_WEB_URL = "https://ghost-spend-fawn.vercel.app/audit";
+const AUDIT_WEB_URL = `${(process.env.NEXT_PUBLIC_APP_URL || "https://nullseat.com").replace(/\/$/, "")}/audit`;
 
 const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -83,7 +83,7 @@ const auditInputSchema = z.object({
           .boolean()
           .optional()
           .describe(
-            "Set true for general-purpose LLM chat workspaces (e.g. ChatGPT, Claude) so GhostSpend detects overlapping dual-LLM seat penalties."
+            "Set true for general-purpose LLM chat workspaces (e.g. ChatGPT, Claude) so NullSeat detects overlapping dual-LLM seat penalties."
           ),
       })
     )
@@ -206,7 +206,7 @@ const mcpHandler = createMcpHandler(
         };
 
         const markdownLines = [
-          `## GhostSpend Q1 2026 AI Spend Audit`,
+          `## NullSeat Q1 2026 AI Spend Audit`,
           ``,
           `**2026 Benchmark Tier:** ${results.benchmarkTier.percentileLabel} — **${results.benchmarkTier.label}** (Score: ${results.benchmarkScore}/100)`,
           `**Annual Ghost Spend (Wasted Cash):** **${formatCurrency(results.annualGhostSpend)}/yr** (${formatCurrency(results.annualGhostSpend / 12)}/mo • ${formatPercent(results.ghostSpendPercentOfBurn)} of burn)`,
@@ -314,7 +314,7 @@ const mcpHandler = createMcpHandler(
         };
 
         const summaryText = [
-          `## 2026 Enterprise AI Adoption & ROI Benchmarks (GhostSpend)`,
+          `## 2026 Enterprise AI Adoption & ROI Benchmarks (NullSeat)`,
           ``,
           `- **89% Adoption:** Companies paying for recurring AI SaaS or LLM APIs in 2026.`,
           `- **37% Seeing EBIT Impact:** Organizations converting saved time into measurable margin or billable capacity (63% see zero bottom-line ROI).`,
@@ -346,7 +346,7 @@ const mcpHandler = createMcpHandler(
   },
   {
     serverInfo: {
-      name: "GhostSpend",
+      name: "NullSeat",
       version: "1.0.0",
     },
   }

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -15,47 +15,59 @@ import {
   X,
 } from "lucide-react";
 
-const MCP_ENDPOINT_URL = "https://ghost-spend-fawn.vercel.app/api/mcp";
-const CLAUDE_DEEP_LINK =
-  "https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=GhostSpend&connectorUrl=https%3A%2F%2Fghost-spend-fawn.vercel.app%2Fapi%2Fmcp";
+const DEFAULT_ORIGIN = (process.env.NEXT_PUBLIC_APP_URL || "https://nullseat.com").replace(
+  /\/$/,
+  ""
+);
 const CHATGPT_URL = "https://chatgpt.com";
 
-const CURSOR_CONFIG_SNIPPET = JSON.stringify(
-  {
-    mcpServers: {
-      ghostspend: {
-        url: MCP_ENDPOINT_URL,
-      },
-    },
-  },
-  null,
-  2
-);
+function buildClaudeDeepLink(mcpUrl: string): string {
+  return `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=NullSeat&connectorUrl=${encodeURIComponent(mcpUrl)}`;
+}
 
 const EXAMPLE_PROMPTS = [
   {
     id: "agency-overlap",
     label: "Agency Overlap Audit",
     prompt:
-      "Use GhostSpend to audit my 25-person agency paying for 25 ChatGPT Team seats, 20 Claude Team seats, and $500/mo in API spend.",
+      "Use NullSeat to audit my 25-person agency paying for 25 ChatGPT Team seats, 20 Claude Team seats, and $500/mo in API spend.",
   },
   {
     id: "eng-roi",
     label: "Lean Engineering ROI Check",
     prompt:
-      "Run a GhostSpend ROI audit for our 12-person engineering team ($95/hr) using 12 Cursor seats ($40/seat) and $600/mo in LLM API spend at 80% weekly adoption and 4.5 hours saved/week.",
+      "Run a NullSeat ROI audit for our 12-person engineering team ($95/hr) using 12 Cursor seats ($40/seat) and $600/mo in LLM API spend at 80% weekly adoption and 4.5 hours saved/week.",
   },
   {
     id: "benchmarks",
     label: "2026 Benchmark Thresholds",
     prompt:
-      "Pull the 2026 enterprise AI ROI benchmarks from GhostSpend and explain what separates a Bottom 63% Cost Center from a Top 6% High Performer.",
+      "Pull the 2026 enterprise AI ROI benchmarks from NullSeat and explain what separates a Bottom 63% Cost Center from a Top 6% High Performer.",
   },
 ];
 
 export function McpSetupClient() {
+  const [mcpEndpointUrl, setMcpEndpointUrl] = useState(`${DEFAULT_ORIGIN}/api/mcp`);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (window.location.origin && !window.location.origin.includes("localhost")) {
+      setMcpEndpointUrl(`${window.location.origin}/api/mcp`);
+    }
+  }, []);
+
+  const cursorConfigSnippet = JSON.stringify(
+    {
+      mcpServers: {
+        nullseat: {
+          url: mcpEndpointUrl,
+        },
+      },
+    },
+    null,
+    2
+  );
 
   const handleCopy = async (id: string, value: string) => {
     try {
@@ -75,9 +87,9 @@ export function McpSetupClient() {
   };
 
   const handleOneClickConnect = (target: "claude" | "chatgpt") => {
-    void handleCopy("endpoint", MCP_ENDPOINT_URL);
+    void handleCopy("endpoint", mcpEndpointUrl);
     if (target === "claude") {
-      setToastMessage("Opening Claude with GhostSpend pre-filled — just click Add!");
+      setToastMessage("Opening Claude with NullSeat pre-filled — just click Add!");
     } else {
       setToastMessage("MCP URL copied! Open Plugins → Add custom MCP server and paste.");
     }
@@ -95,10 +107,10 @@ export function McpSetupClient() {
           </div>
 
           <h1 className="mt-4 text-3xl font-semibold tracking-tight text-zinc-950 sm:text-4xl">
-            Connect GhostSpend to Claude, ChatGPT, or Cursor
+            Connect NullSeat to Claude, ChatGPT, or Cursor
           </h1>
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-zinc-600 sm:text-base">
-            Audit your AI software and API spend conversationally. Plug GhostSpend&apos;s stateless
+            Audit your AI software and API spend conversationally. Plug NullSeat&apos;s stateless
             MCP endpoint into your AI client to calculate annual ghost spend, LLM overlap penalties,
             and 2026 enterprise ROI tiers in seconds.
           </p>
@@ -117,11 +129,11 @@ export function McpSetupClient() {
 
             <div className="mt-3 flex flex-col gap-2.5 sm:flex-row sm:items-center">
               <div className="flex-1 overflow-x-auto rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 font-mono text-xs text-zinc-950 sm:text-sm">
-                {MCP_ENDPOINT_URL}
+                {mcpEndpointUrl}
               </div>
               <button
                 type="button"
-                onClick={() => handleCopy("endpoint", MCP_ENDPOINT_URL)}
+                onClick={() => handleCopy("endpoint", mcpEndpointUrl)}
                 className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2.5 text-xs font-semibold text-zinc-900 shadow-subtle transition hover:border-zinc-950 hover:bg-zinc-50 sm:text-sm"
               >
                 {copiedId === "endpoint" ? (
@@ -141,7 +153,7 @@ export function McpSetupClient() {
             {/* 1-Click Direct Connectors */}
             <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-zinc-200/80 pt-4">
               <a
-                href={CLAUDE_DEEP_LINK}
+                href={buildClaudeDeepLink(mcpEndpointUrl)}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => handleOneClickConnect("claude")}
@@ -159,7 +171,7 @@ export function McpSetupClient() {
                 <span>Connect to ChatGPT →</span>
               </a>
               <span className="text-[11px] text-zinc-500">
-                Opens Claude with GhostSpend pre-filled or copies the MCP URL for ChatGPT.
+                Opens Claude with NullSeat pre-filled or copies the MCP URL for ChatGPT.
               </span>
             </div>
           </div>
@@ -213,7 +225,7 @@ export function McpSetupClient() {
                     3
                   </span>
                   <span>
-                    Name it <strong className="text-zinc-900">GhostSpend</strong>, paste the MCP
+                    Name it <strong className="text-zinc-900">NullSeat</strong>, paste the MCP
                     Server URL above, and click <strong className="text-zinc-900">Add</strong>.
                   </span>
                 </li>
@@ -253,7 +265,7 @@ export function McpSetupClient() {
                   </span>
                   <span>
                     Paste the MCP Server URL, save, and toggle{" "}
-                    <strong className="text-zinc-900">GhostSpend</strong> on in any chat.
+                    <strong className="text-zinc-900">NullSeat</strong> on in any chat.
                   </span>
                 </li>
               </ol>
@@ -289,7 +301,7 @@ export function McpSetupClient() {
                   <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-zinc-950 font-mono text-[10px] font-semibold text-white">
                     3
                   </span>
-                  <span>Paste the JSON block below and save to activate both GhostSpend tools.</span>
+                  <span>Paste the JSON block below and save to activate both NullSeat tools.</span>
                 </li>
               </ol>
             </div>
@@ -304,7 +316,7 @@ export function McpSetupClient() {
               </div>
               <button
                 type="button"
-                onClick={() => handleCopy("cursor-json", CURSOR_CONFIG_SNIPPET)}
+                onClick={() => handleCopy("cursor-json", cursorConfigSnippet)}
                 className="inline-flex items-center gap-1.5 rounded-md border border-zinc-800 bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-zinc-200 transition hover:border-zinc-700 hover:bg-zinc-800"
               >
                 {copiedId === "cursor-json" ? (
@@ -321,7 +333,7 @@ export function McpSetupClient() {
               </button>
             </div>
             <pre className="overflow-x-auto p-4 font-mono text-xs leading-relaxed text-zinc-200">
-              {CURSOR_CONFIG_SNIPPET}
+              {cursorConfigSnippet}
             </pre>
           </div>
         </section>
@@ -416,7 +428,9 @@ export function McpSetupClient() {
         {/* Bottom CTA to Interactive Web Calculator */}
         <section className="flex flex-col items-start justify-between gap-4 rounded-xl bg-zinc-950 p-6 text-white sm:flex-row sm:items-center">
           <div>
-            <p className="text-base font-semibold">Prefer the visual 15-second calculator &amp; PDF export?</p>
+            <p className="text-base font-semibold">
+              Prefer the visual 15-second calculator &amp; PDF export?
+            </p>
             <p className="mt-1 text-xs text-zinc-400">
               Run your numbers in the browser and download a boardroom-ready 1-page Q1 PDF.
             </p>
@@ -442,7 +456,7 @@ export function McpSetupClient() {
           <div className="min-w-0 flex-1">
             <p className="font-medium leading-relaxed text-zinc-100">{toastMessage}</p>
             <p className="mt-0.5 truncate font-mono text-[10px] text-zinc-400">
-              {MCP_ENDPOINT_URL}
+              {mcpEndpointUrl}
             </p>
           </div>
           <button

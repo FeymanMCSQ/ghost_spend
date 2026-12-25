@@ -22,19 +22,19 @@ export default function AppleIcon() {
         }}
       >
         <svg
-          width="140"
-          height="140"
+          width="136"
+          height="136"
           viewBox="0 0 32 32"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
         >
+          <circle cx="16" cy="16" r="7" stroke="#FAFAFA" strokeWidth="2.6" />
           <path
-            d="M9 15C9 10.8579 12.134 7.5 16 7.5C19.866 7.5 23 10.8579 23 15V23.5L20.3333 21.4L17.6667 23.5L16 22.1L14.3333 23.5L11.6667 21.4L9 23.5V15Z"
-            fill="#FAFAFA"
+            d="M10.2 21.8L21.8 10.2"
+            stroke="#E11D48"
+            strokeWidth="2.8"
+            strokeLinecap="round"
           />
-          <rect x="12.5" y="13.2" width="2.2" height="3.2" rx="1.1" fill="#09090B" />
-          <rect x="17.3" y="13.2" width="2.2" height="3.2" rx="1.1" fill="#09090B" />
-          <circle cx="24.5" cy="7.5" r="3" fill="#E11D48" stroke="#09090B" strokeWidth="1.4" />
         </svg>
       </div>
     ),

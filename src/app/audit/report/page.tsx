@@ -2,7 +2,7 @@ import React, { Suspense } from "react";
 import { ExecutiveReportClient } from "@/components/ExecutiveReportClient";
 
 export const metadata = {
-  title: "Q1 Executive AI Audit Report — GhostSpend",
+  title: "Q1 Executive AI Audit Report — NullSeat",
   description:
     "Boardroom-ready 1-page Q1 AI Spend & ROI Executive Audit Report with PDF export and shareable summary.",
 };

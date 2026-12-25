@@ -3,9 +3,9 @@ import "./globals.css";
 import { Navbar } from "@/components/Navbar";
 
 export const metadata: Metadata = {
-  title: "GhostSpend — B2B AI Spend & ROI Audit",
+  title: "NullSeat — B2B AI Spend & ROI Audit",
   description:
-    "Audit your Q1 AI stack in 2 minutes. Spot ghost seats, overlapping LLM tools, and true hard-cost payback period against 2026 enterprise benchmarks.",
+    "Audit your Q1 AI stack in 2 minutes. Spot idle seats, overlapping LLM tools, and true hard-cost payback period against 2026 enterprise benchmarks.",
 };
 
 export default function RootLayout({

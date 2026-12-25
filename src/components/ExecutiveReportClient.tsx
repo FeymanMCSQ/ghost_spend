@@ -40,7 +40,7 @@ import {
 } from "@/lib/pdfExport";
 import { TierBadge } from "./TierBadge";
 import { ProUpgradeModal } from "./ProUpgradeModal";
-import { GhostSpendLogo } from "./GhostSpendLogo";
+import { NullSeatLogo } from "./NullSeatLogo";
 
 export function ExecutiveReportClient() {
   const searchParams = useSearchParams();
@@ -253,9 +253,9 @@ export function ExecutiveReportClient() {
           <header className="flex flex-col justify-between gap-4 border-b border-zinc-200 pb-5 sm:flex-row sm:items-start">
             <div>
               <div className="flex items-center gap-2">
-                <GhostSpendLogo size={24} />
+                <NullSeatLogo size={24} />
                 <span className="text-sm font-semibold tracking-tight text-zinc-950">
-                  GhostSpend
+                  NullSeat
                 </span>
                 <span className="text-xs text-zinc-400">•</span>
                 <span className="font-mono text-[11px] uppercase tracking-wider text-zinc-500">
@@ -495,7 +495,7 @@ export function ExecutiveReportClient() {
           <footer className="mt-7 flex flex-col items-start justify-between gap-4 rounded-xl bg-zinc-950 p-5 text-white sm:flex-row sm:items-center">
             <div>
               <p className="text-sm font-semibold">
-                Want to track this automatically every month? Upgrade to GhostSpend Pro ($39/mo).
+                Want to track this automatically every month? Upgrade to NullSeat Pro ($39/mo).
               </p>
               <p className="mt-1 text-xs text-zinc-400">
                 Upload Stripe/corporate card CSVs, catch inactive seats via Slack alerts, and track

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Calculator, FileText, LayoutDashboard, Menu, Plug, X } from "lucide-react";
 import { ProUpgradeModal } from "./ProUpgradeModal";
-import { GhostSpendLogo } from "./GhostSpendLogo";
+import { NullSeatLogo } from "./NullSeatLogo";
 
 const NAV_ITEMS = [
   { href: "/audit", label: "ROI Audit", icon: Calculator },
@@ -28,8 +28,8 @@ export function Navbar() {
               href="/"
               className="flex items-center gap-2.5 text-zinc-950 transition hover:opacity-85"
             >
-              <GhostSpendLogo size={28} />
-              <span className="text-base font-semibold tracking-tight">GhostSpend</span>
+              <NullSeatLogo size={28} />
+              <span className="text-base font-semibold tracking-tight">NullSeat</span>
               <span className="hidden rounded border border-zinc-200 bg-zinc-100 px-1.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-600 sm:inline-block">
                 2026
               </span>

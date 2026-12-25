@@ -1,6 +1,6 @@
-# ghost_spend
+# NullSeat (`nullseat.com`)
 
-**GhostSpend** — B2B AI Spend & ROI Audit Micro-SaaS built with Next.js (App Router), TypeScript, Tailwind CSS, Recharts, and client-side PDF export (`jspdf`).
+**NullSeat** — B2B AI Spend & ROI Audit Micro-SaaS built with Next.js (App Router), TypeScript, Tailwind CSS, Recharts, Remote MCP (`mcp-handler`), and client-side PDF export (`jspdf`).
 
 ## Features
 

@@ -50,7 +50,7 @@ function buildWebhookMessage(lead: {
 }): string {
   const sourceLabel = lead.source === "pro_waitlist" ? "Pro Waitlist ($39/mo)" : "Q1 PDF Audit Gate";
   const lines = [
-    `🔥 **New GhostSpend Lead** — ${sourceLabel}`,
+    `🔥 **New NullSeat Lead** — ${sourceLabel}`,
     `• **Email:** ${lead.email}`,
     `• **Source:** \`${lead.source}\`${lead.context ? ` (${lead.context})` : ""}`,
   ];
@@ -113,7 +113,7 @@ export async function POST(request: NextRequest) {
   const formattedMessage = buildWebhookMessage(lead);
 
   // Always emit structured log to Vercel server logs as durable audit trail
-  console.log("[GhostSpend Lead]", JSON.stringify(lead));
+  console.log("[NullSeat Lead]", JSON.stringify(lead));
 
   const webhookUrl = process.env.LEAD_WEBHOOK_URL?.trim();
   let webhookDelivered = false;
@@ -145,16 +145,16 @@ export async function POST(request: NextRequest) {
       if (!res.ok) {
         const responseText = await res.text().catch(() => "");
         console.error(
-          `[GhostSpend Lead Webhook Error] HTTP ${res.status}: ${responseText.slice(0, 300)}`
+          `[NullSeat Lead Webhook Error] HTTP ${res.status}: ${responseText.slice(0, 300)}`
         );
       } else {
         webhookDelivered = true;
       }
     } catch (err) {
-      console.error("[GhostSpend Lead Webhook Exception]", err);
+      console.error("[NullSeat Lead Webhook Exception]", err);
     }
   } else {
-    console.info("[GhostSpend Lead] LEAD_WEBHOOK_URL is not set; logged to server output only.");
+    console.info("[NullSeat Lead] LEAD_WEBHOOK_URL is not set; logged to server output only.");
   }
 
   return NextResponse.json(

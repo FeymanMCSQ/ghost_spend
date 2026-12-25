@@ -80,7 +80,7 @@ export function ProDashboardClient() {
   }>({
     open: false,
     source: "dashboard",
-    headline: "Upgrade to GhostSpend Pro",
+    headline: "Upgrade to NullSeat Pro",
     subtitle:
       "Unlock live Stripe/corporate card CSV ingestion, monthly ghost-seat tracking, and Slack downgrade alerts for $39/mo.",
   });
@@ -132,7 +132,7 @@ export function ProDashboardClient() {
               onClick={() =>
                 openModal(
                   "dashboard-banner",
-                  "Activate GhostSpend Pro ($39/mo)",
+                  "Activate NullSeat Pro ($39/mo)",
                   "Turn this preview into live monthly FinOps tracking with CSV billing imports and automated Slack alerts."
                 )
               }
@@ -335,7 +335,7 @@ export function ProDashboardClient() {
                   openModal(
                     "dashboard-csv-upload",
                     "Unlock CSV Billing Ingestion",
-                    "Automatically classify OpenAI, Anthropic, Cursor, and shadow AI card charges every month with GhostSpend Pro ($39/mo)."
+                    "Automatically classify OpenAI, Anthropic, Cursor, and shadow AI card charges every month with NullSeat Pro ($39/mo)."
                   )
                 }
                 className="group mt-4 flex w-full flex-col items-center justify-center rounded-xl border-2 border-dashed border-zinc-300 bg-zinc-50/80 px-4 py-7 text-center transition hover:border-zinc-950 hover:bg-zinc-100/70"
@@ -375,7 +375,7 @@ export function ProDashboardClient() {
                 <p className="mt-1 text-[11px] text-amber-900/90 tabular-nums">
                   {totalFlaggedMonthlyWaste > 0
                     ? `Downgrading inactive seats recovers ${formatCurrency(totalFlaggedMonthlyWaste)}/mo (${formatCurrency(totalFlaggedMonthlyWaste * 12)}/yr) before next renewal.`
-                    : "GhostSpend monitors weekly usage drops and posts 1-click renewal reminders."}
+                    : "NullSeat monitors weekly usage drops and posts 1-click renewal reminders."}
                 </p>
               </div>
             </div>
@@ -477,7 +477,7 @@ export function ProDashboardClient() {
                               openModal(
                                 `flag-downgrade-${row.id}`,
                                 `Automate Downgrades for ${row.toolName}`,
-                                `GhostSpend Pro identifies inactive users and triggers Slack confirmation before downgrading ${row.paidSeats - row.activeSeats} idle seats (${formatCurrency(row.monthlyWaste * 12)}/yr savings).`
+                                `NullSeat Pro identifies inactive users and triggers Slack confirmation before downgrading ${row.paidSeats - row.activeSeats} idle seats (${formatCurrency(row.monthlyWaste * 12)}/yr savings).`
                               )
                             }
                             className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11px] font-semibold text-rose-700 transition hover:border-rose-300 hover:bg-rose-100"
