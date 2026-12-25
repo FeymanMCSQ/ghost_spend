@@ -14,6 +14,7 @@ import {
   LayoutDashboard,
 } from "lucide-react";
 import { ProUpgradeModal } from "./ProUpgradeModal";
+import { GhostSpendLogo } from "./GhostSpendLogo";
 import { calculateAudit, SAMPLE_AUDIT_INPUTS } from "@/lib/calculations";
 import { formatCurrency, formatMultiple, formatPayback, formatPercent } from "@/lib/format";
 
@@ -212,7 +213,7 @@ export function LandingClient() {
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-zinc-600 sm:text-base">
               Most ROI calculators assume 100% seat usage and count every saved minute as cash.
-              StackROI models real-world adoption decay, tool overlap, and hard-cost realization.
+              GhostSpend models real-world adoption decay, tool overlap, and hard-cost realization.
             </p>
           </div>
 
@@ -380,8 +381,9 @@ export function LandingClient() {
       {/* Footer */}
       <footer className="border-t border-zinc-200 bg-zinc-50 py-10">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-4 px-4 text-xs text-zinc-500 sm:flex-row sm:px-6 lg:px-8">
-          <div className="flex items-center gap-2">
-            <span className="font-semibold text-zinc-900">StackROI</span>
+          <div className="flex items-center gap-2.5">
+            <GhostSpendLogo size={20} />
+            <span className="font-semibold text-zinc-900">GhostSpend</span>
             <span>•</span>
             <span>B2B AI Spend &amp; ROI Audit</span>
           </div>

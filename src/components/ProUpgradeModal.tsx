@@ -24,7 +24,7 @@ export function ProUpgradeModal({
   isOpen,
   onClose,
   source = "general",
-  headline = "Upgrade to StackROI Pro",
+  headline = "Upgrade to GhostSpend Pro",
   subtitle = "Automate monthly AI spend audits, catch ghost seats via Slack alerts, and upload Stripe/corporate card CSVs for $39/mo.",
 }: ProUpgradeModalProps) {
   const [email, setEmail] = useState("");
@@ -107,7 +107,7 @@ export function ProUpgradeModal({
               onClick={handleClose}
               className="mt-6 inline-flex w-full items-center justify-center rounded-lg bg-zinc-950 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-zinc-800"
             >
-              Return to StackROI
+              Return to GhostSpend
             </button>
           </div>
         ) : (

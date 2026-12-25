@@ -37,18 +37,24 @@ export function downloadExecutiveAuditPdf(inputs: AuditInputs, results: AuditRes
   const amber700: [number, number, number] = [180, 83, 9];
   const amber50: [number, number, number] = [255, 251, 235];
 
-  // Top Header Bar
+  // Top Header Bar with geometric GhostSpend mark
   doc.setFillColor(...zinc950);
-  doc.roundedRect(margin, y - 6, 18, 18, 3, 3, "F");
-  doc.setTextColor(255, 255, 255);
-  doc.setFont("helvetica", "bold");
-  doc.setFontSize(10);
-  doc.text("S", margin + 5.7, y + 6.5);
+  doc.roundedRect(margin, y - 6, 18, 18, 3.5, 3.5, "F");
+  // Minimal white ghost mark inside obsidian tile
+  doc.setFillColor(250, 250, 250);
+  doc.circle(margin + 9, y + 1.5, 4.2, "F");
+  doc.rect(margin + 4.8, y + 1.5, 8.4, 6.2, "F");
+  doc.setFillColor(...zinc950);
+  doc.circle(margin + 7.4, y + 2, 0.9, "F");
+  doc.circle(margin + 10.6, y + 2, 0.9, "F");
+  // Rose alert dot
+  doc.setFillColor(225, 29, 72);
+  doc.circle(margin + 15.2, y - 3.2, 2.0, "F");
 
   doc.setTextColor(...zinc950);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(14);
-  doc.text("StackROI", margin + 25, y + 6);
+  doc.text("GhostSpend", margin + 25, y + 6);
 
   doc.setTextColor(...zinc500);
   doc.setFont("helvetica", "normal");
@@ -318,22 +324,18 @@ export function downloadExecutiveAuditPdf(inputs: AuditInputs, results: AuditRes
   doc.setFont("helvetica", "normal");
   doc.setFontSize(8);
   doc.text(
-    "Upgrade to StackROI Pro ($39/mo) for Stripe/card CSV audits, Slack waste alerts, and department benchmarks.",
+    "Upgrade to GhostSpend Pro ($39/mo) for Stripe/card CSV audits, Slack waste alerts, and department benchmarks.",
     margin + 14,
     footerY + 31
   );
 
-  const safeFileName = (inputs.companyName.trim() || "StackROI")
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-  doc.save(`${safeFileName}-q1-2026-ai-audit.pdf`);
+  doc.save("ghostspend-q1-2026-ai-audit.pdf");
 }
 
 export function buildShareableSummaryText(inputs: AuditInputs, results: AuditResults): string {
   const org = inputs.companyName.trim() || `${inputs.department} Team (${inputs.teamSize} people)`;
   const lines = [
-    `StackROI — Q1 2026 AI Spend & ROI Audit (${org})`,
+    `GhostSpend — Q1 2026 AI Spend & ROI Audit (${org})`,
     `--------------------------------------------------`,
     `2026 Benchmark: ${results.benchmarkTier.percentileLabel} — ${results.benchmarkTier.label} (${results.benchmarkScore}/100)`,
     `Total Annual AI Burn: ${formatCurrency(results.totalAnnualBurn)} (${formatCurrency(results.totalMonthlyBurn)}/mo)`,
@@ -344,7 +346,7 @@ export function buildShareableSummaryText(inputs: AuditInputs, results: AuditRes
     `Top 3 Q1 Actions:`,
     ...results.recommendations.map((r, i) => `${i + 1}. ${r.title}`),
     ``,
-    `Audited via StackROI — Benchmark your AI stack in 2 minutes.`,
+    `Audited via GhostSpend — Benchmark your AI stack in 2 minutes.`,
   ];
   return lines.join("\n");
 }

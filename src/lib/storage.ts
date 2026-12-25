@@ -1,8 +1,8 @@
 import { AuditInputs, DEFAULT_AUDIT_INPUTS } from "./calculations";
 
-const AUDIT_STORAGE_KEY = "stackroi_audit_inputs_v1";
-const REPORT_UNLOCKED_KEY = "stackroi_report_unlocked_v1";
-const WAITLIST_STORAGE_KEY = "stackroi_waitlist_v1";
+const AUDIT_STORAGE_KEY = "ghostspend_audit_inputs_v1";
+const REPORT_UNLOCKED_KEY = "ghostspend_report_unlocked_v1";
+const WAITLIST_STORAGE_KEY = "ghostspend_waitlist_v1";
 
 export function loadAuditInputs(): AuditInputs {
   if (typeof window === "undefined") return DEFAULT_AUDIT_INPUTS;

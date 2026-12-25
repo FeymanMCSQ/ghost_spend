@@ -1,9 +1,9 @@
 import { ProDashboardClient } from "@/components/ProDashboardClient";
 
 export const metadata = {
-  title: "Pro Tracker Dashboard — StackROI",
+  title: "Pro Tracker Dashboard — GhostSpend",
   description:
-    "Preview StackROI Pro: monthly AI burn vs. realized ROI trendlines, Stripe/card CSV upload, and seat downgrade flags.",
+    "Preview GhostSpend Pro: monthly AI burn vs. realized ROI trendlines, Stripe/card CSV upload, and seat downgrade flags.",
 };
 
 export default function DashboardPage() {

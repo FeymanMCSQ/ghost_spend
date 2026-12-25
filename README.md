@@ -1,6 +1,6 @@
 # ghost_spend
 
-**StackROI** — B2B AI Spend & ROI Audit Micro-SaaS built with Next.js (App Router), TypeScript, Tailwind CSS, Recharts, and client-side PDF export (`jspdf`).
+**GhostSpend** — B2B AI Spend & ROI Audit Micro-SaaS built with Next.js (App Router), TypeScript, Tailwind CSS, Recharts, and client-side PDF export (`jspdf`).
 
 ## Features
 
