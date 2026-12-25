@@ -19,11 +19,8 @@ const DEFAULT_ORIGIN = (process.env.NEXT_PUBLIC_APP_URL || "https://nullseat.com
   /\/$/,
   ""
 );
-const CHATGPT_URL = "https://chatgpt.com";
-
-function buildClaudeDeepLink(mcpUrl: string): string {
-  return `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=NullSeat&connectorUrl=${encodeURIComponent(mcpUrl)}`;
-}
+const CLAUDE_PLUGINS_URL = "https://claude.ai/plugins";
+const CHATGPT_PLUGINS_URL = "https://chatgpt.com/plugins";
 
 const EXAMPLE_PROMPTS = [
   {
@@ -89,11 +86,15 @@ export function McpSetupClient() {
   const handleOneClickConnect = (target: "claude" | "chatgpt") => {
     void handleCopy("endpoint", mcpEndpointUrl);
     if (target === "claude") {
-      setToastMessage("Opening Claude with NullSeat pre-filled — just click Add!");
+      setToastMessage(
+        "MCP URL copied! In Claude: click Add → Add custom connector → paste URL (Claude Pro/Team required)."
+      );
     } else {
-      setToastMessage("MCP URL copied! Open Plugins → Add custom MCP server and paste.");
+      setToastMessage(
+        "MCP URL copied! In ChatGPT: click Add → Add custom MCP server → set Auth to 'No authentication' → paste URL."
+      );
     }
-    setTimeout(() => setToastMessage(null), 6000);
+    setTimeout(() => setToastMessage(null), 8000);
   };
 
   return (
@@ -153,25 +154,25 @@ export function McpSetupClient() {
             {/* 1-Click Direct Connectors */}
             <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-zinc-200/80 pt-4">
               <a
-                href={buildClaudeDeepLink(mcpEndpointUrl)}
+                href={CLAUDE_PLUGINS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => handleOneClickConnect("claude")}
                 className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-950 px-4 py-2 text-xs font-semibold text-white shadow-subtle transition hover:bg-zinc-800 sm:text-sm"
               >
-                <span>Connect to Claude →</span>
+                <span>Open Claude Plugins →</span>
               </a>
               <a
-                href={CHATGPT_URL}
+                href={CHATGPT_PLUGINS_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={() => handleOneClickConnect("chatgpt")}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-xs font-semibold text-zinc-900 shadow-subtle transition hover:border-zinc-950 hover:bg-zinc-50 sm:text-sm"
               >
-                <span>Connect to ChatGPT →</span>
+                <span>Open ChatGPT Plugins →</span>
               </a>
               <span className="text-[11px] text-zinc-500">
-                Opens Claude with NullSeat pre-filled or copies the MCP URL for ChatGPT.
+                Copies the MCP URL automatically and jumps straight to the Plugins screen.
               </span>
             </div>
           </div>
@@ -197,9 +198,9 @@ export function McpSetupClient() {
             {/* Claude */}
             <div className="flex flex-col rounded-xl border border-zinc-200 bg-white p-5 shadow-subtle">
               <div className="flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-zinc-950">Claude (Connectors)</h3>
+                <h3 className="text-sm font-semibold text-zinc-950">Claude</h3>
                 <span className="rounded bg-zinc-100 px-2 py-0.5 font-mono text-[10px] font-medium text-zinc-700">
-                  Web &amp; Desktop
+                  Pro / Max / Team
                 </span>
               </div>
               <ol className="mt-4 space-y-3 text-xs leading-relaxed text-zinc-600">
@@ -208,8 +209,8 @@ export function McpSetupClient() {
                     1
                   </span>
                   <span>
-                    Open <strong className="text-zinc-900">Settings → Connectors</strong> in
-                    Claude.ai or Claude Desktop.
+                    Open <strong className="text-zinc-900">claude.ai/plugins</strong> and click the{" "}
+                    <strong className="text-zinc-900">Add</strong> dropdown button.
                   </span>
                 </li>
                 <li className="flex gap-2.5">
@@ -217,7 +218,8 @@ export function McpSetupClient() {
                     2
                   </span>
                   <span>
-                    Click <strong className="text-zinc-900">Add custom connector</strong>.
+                    Select <strong className="text-zinc-900">Add custom connector</strong> (note:
+                    grayed out on Claude Free plans).
                   </span>
                 </li>
                 <li className="flex gap-2.5">
@@ -236,8 +238,8 @@ export function McpSetupClient() {
             <div className="flex flex-col rounded-xl border border-zinc-200 bg-white p-5 shadow-subtle">
               <div className="flex items-center justify-between">
                 <h3 className="text-sm font-semibold text-zinc-950">ChatGPT</h3>
-                <span className="rounded bg-zinc-100 px-2 py-0.5 font-mono text-[10px] font-medium text-zinc-700">
-                  MCP Connectors
+                <span className="rounded bg-emerald-50 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-700">
+                  Plus / Business
                 </span>
               </div>
               <ol className="mt-4 space-y-3 text-xs leading-relaxed text-zinc-600">
@@ -246,8 +248,9 @@ export function McpSetupClient() {
                     1
                   </span>
                   <span>
-                    Open <strong className="text-zinc-900">Settings → Connectors</strong> (or Apps
-                    &amp; Connectors with Developer Mode enabled).
+                    Open <strong className="text-zinc-900">chatgpt.com/plugins</strong> → click{" "}
+                    <strong className="text-zinc-900">Add</strong> (top right) →{" "}
+                    <strong className="text-zinc-900">Add custom MCP server</strong>.
                   </span>
                 </li>
                 <li className="flex gap-2.5">
@@ -255,8 +258,9 @@ export function McpSetupClient() {
                     2
                   </span>
                   <span>
-                    Choose <strong className="text-zinc-900">Create / Add Custom MCP</strong> and
-                    set authentication to <strong className="text-zinc-900">None</strong>.
+                    Enter Name <strong className="text-zinc-900">NullSeat</strong>, paste the URL,
+                    and switch Authentication from <code className="font-mono">OAuth</code> to{" "}
+                    <strong className="text-zinc-900">No authentication</strong>.
                   </span>
                 </li>
                 <li className="flex gap-2.5">
@@ -264,8 +268,9 @@ export function McpSetupClient() {
                     3
                   </span>
                   <span>
-                    Paste the MCP Server URL, save, and toggle{" "}
-                    <strong className="text-zinc-900">NullSeat</strong> on in any chat.
+                    Check the box, click <strong className="text-zinc-900">Create as a plugin</strong>
+                    , then click <strong className="text-zinc-900">Connect NullSeat</strong> in the
+                    next popup.
                   </span>
                 </li>
               </ol>

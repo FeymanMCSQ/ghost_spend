@@ -7,12 +7,9 @@ const DEFAULT_ORIGIN = (process.env.NEXT_PUBLIC_APP_URL || "https://nullseat.com
   /\/$/,
   ""
 );
-const CHATGPT_URL = "https://chatgpt.com";
+const CLAUDE_PLUGINS_URL = "https://claude.ai/plugins";
+const CHATGPT_PLUGINS_URL = "https://chatgpt.com/plugins";
 const DISMISS_STORAGE_KEY = "nullseat_connect_ai_banner_dismissed";
-
-function buildClaudeDeepLink(mcpUrl: string): string {
-  return `https://claude.ai/customize/connectors?modal=add-custom-connector&connectorName=NullSeat&connectorUrl=${encodeURIComponent(mcpUrl)}`;
-}
 
 export function ConnectAiBanner() {
   const [dismissed, setDismissed] = useState(false);
@@ -62,9 +59,13 @@ export function ConnectAiBanner() {
   const handleConnectClick = (target: "claude" | "chatgpt") => {
     void copyMcpUrl();
     if (target === "claude") {
-      showToast("Opening Claude with NullSeat pre-filled — just click Add!");
+      showToast(
+        "MCP URL copied! In Claude: click Add → Add custom connector → paste URL (Claude Pro/Team required)."
+      );
     } else {
-      showToast("MCP URL copied! Open Plugins → Add custom MCP server and paste.");
+      showToast(
+        "MCP URL copied! In ChatGPT: click Add → Add custom MCP server → set Auth to 'No authentication' → paste URL."
+      );
     }
   };
 
@@ -97,7 +98,7 @@ export function ConnectAiBanner() {
             <div className="flex w-full items-center justify-between gap-2 lg:w-auto lg:justify-end">
               <div className="flex flex-wrap items-center gap-2">
                 <a
-                  href={buildClaudeDeepLink(mcpUrl)}
+                  href={CLAUDE_PLUGINS_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => handleConnectClick("claude")}
@@ -106,7 +107,7 @@ export function ConnectAiBanner() {
                   Connect to Claude →
                 </a>
                 <a
-                  href={CHATGPT_URL}
+                  href={CHATGPT_PLUGINS_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => handleConnectClick("chatgpt")}

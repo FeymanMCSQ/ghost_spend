@@ -130,6 +130,13 @@ const mcpHandler = createMcpHandler(
         description:
           "Audits a company's AI software and API spend to calculate annual burn, wasted 'ghost spend' (idle/overlapping seats), realized ROI, payback period, 2026 McKinsey benchmark tier, and a quantified Q1 action plan.",
         inputSchema: auditInputSchema,
+        annotations: {
+          title: "Audit AI Software & API Spend",
+          readOnlyHint: true,
+          destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: false,
+        },
       },
       async (args) => {
         const mappedTools: AIToolItem[] = args.tools.map((t, index) => ({
@@ -265,6 +272,13 @@ const mcpHandler = createMcpHandler(
         description:
           "Returns the 2026 enterprise AI adoption and ROI benchmarks (89% adoption, 37% seeing EBIT impact, 6% high performers) and typical ghost-seat waste thresholds.",
         inputSchema: z.object({}),
+        annotations: {
+          title: "Get 2026 Enterprise AI ROI Benchmarks",
+          readOnlyHint: true,
+          destructiveHint: false,
+          idempotentHint: true,
+          openWorldHint: false,
+        },
       },
       async () => {
         const benchmarks = {
@@ -365,7 +379,19 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const response = await mcpHandler(request);
+  // Normalize Accept header so JSON-only MCP clients don't hit 406 Not Acceptable
+  const accept = request.headers.get("accept") || "";
+  let normalizedRequest = request;
+  if (!accept.includes("application/json") || !accept.includes("text/event-stream")) {
+    const headers = new Headers(request.headers);
+    headers.set("accept", "application/json, text/event-stream");
+    normalizedRequest = new Request(request.url, {
+      method: request.method,
+      headers,
+      body: await request.arrayBuffer(),
+    });
+  }
+  const response = await mcpHandler(normalizedRequest);
   return withCors(response);
 }
 
