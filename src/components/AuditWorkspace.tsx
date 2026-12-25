@@ -36,6 +36,7 @@ import {
 } from "@/lib/format";
 import { TierBadge } from "./TierBadge";
 import { AuditCharts } from "./AuditCharts";
+import { ConnectAiBanner } from "./ConnectAiBanner";
 
 export function AuditWorkspace() {
   const [inputs, setInputs] = useState<AuditInputs>(DEFAULT_AUDIT_INPUTS);
@@ -141,6 +142,7 @@ export function AuditWorkspace() {
 
   return (
     <div className="min-h-[calc(100vh-3.5rem)] bg-zinc-50 pb-12">
+      <ConnectAiBanner />
       {/* Workspace Header */}
       <div className="border-b border-zinc-200 bg-white">
         <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-6 lg:px-8">

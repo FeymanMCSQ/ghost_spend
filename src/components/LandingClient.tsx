@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { ProUpgradeModal } from "./ProUpgradeModal";
 import { GhostSpendLogo } from "./GhostSpendLogo";
+import { ConnectAiBanner } from "./ConnectAiBanner";
 import { calculateAudit, SAMPLE_AUDIT_INPUTS } from "@/lib/calculations";
 import { formatCurrency, formatMultiple, formatPayback, formatPercent } from "@/lib/format";
 
@@ -25,6 +26,7 @@ export function LandingClient() {
 
   return (
     <div className="bg-zinc-50">
+      <ConnectAiBanner />
       {/* Hero Section */}
       <section className="border-b border-zinc-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24">
