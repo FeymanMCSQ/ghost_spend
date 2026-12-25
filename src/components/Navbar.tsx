@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Calculator, FileText, LayoutDashboard, Menu, X } from "lucide-react";
+import { Calculator, FileText, LayoutDashboard, Menu, Plug, X } from "lucide-react";
 import { ProUpgradeModal } from "./ProUpgradeModal";
 import { GhostSpendLogo } from "./GhostSpendLogo";
 
@@ -11,6 +11,7 @@ const NAV_ITEMS = [
   { href: "/audit", label: "ROI Audit", icon: Calculator },
   { href: "/audit/report", label: "Q1 Report", icon: FileText },
   { href: "/dashboard", label: "Pro Tracker", icon: LayoutDashboard },
+  { href: "/mcp", label: "MCP / Claude", icon: Plug },
 ];
 
 export function Navbar() {
