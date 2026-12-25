@@ -10,6 +10,7 @@ import {
   Check,
   Copy,
   Download,
+  Loader2,
   Lock,
   Printer,
   Sparkles,
@@ -53,6 +54,7 @@ export function ExecutiveReportClient() {
   const [gateOpen, setGateOpen] = useState(false);
   const [leadEmail, setLeadEmail] = useState("");
   const [leadError, setLeadError] = useState("");
+  const [gateSubmitting, setGateSubmitting] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
 
   useEffect(() => {
@@ -68,11 +70,11 @@ export function ExecutiveReportClient() {
   useEffect(() => {
     if (!gateOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setGateOpen(false);
+      if (e.key === "Escape" && !gateSubmitting) setGateOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [gateOpen]);
+  }, [gateOpen, gateSubmitting]);
 
   const results = useMemo(() => calculateAudit(inputs), [inputs]);
 
@@ -97,18 +99,48 @@ export function ExecutiveReportClient() {
     }
   };
 
-  const handleGateSubmit = (e: React.FormEvent) => {
+  const handleGateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = leadEmail.trim();
-    if (!trimmed || !trimmed.includes("@") || !trimmed.includes(".")) {
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed)) {
       setLeadError("Please enter a valid work email address.");
       return;
     }
+
     setLeadError("");
-    saveReportLeadState({ unlocked: true, email: trimmed });
-    setUnlocked(true);
-    setGateOpen(false);
-    downloadExecutiveAuditPdf(inputs, results);
+    setGateSubmitting(true);
+
+    try {
+      const response = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: trimmed,
+          source: "pdf_gate",
+          companySize: `${inputs.teamSize} employees`,
+          annualBurn: Math.round(results.totalAnnualBurn),
+          ghostSpend: Math.round(results.annualGhostSpend),
+          tier: `${results.benchmarkTier.percentileLabel} • ${results.benchmarkTier.label}`,
+          context: isSample ? "sample-report" : "user-report",
+        }),
+      });
+
+      const data = (await response.json().catch(() => ({}))) as { error?: string };
+      if (!response.ok) {
+        setLeadError(data.error || "Unable to unlock PDF right now. Please try again.");
+        setGateSubmitting(false);
+        return;
+      }
+
+      saveReportLeadState({ unlocked: true, email: trimmed });
+      setUnlocked(true);
+      setGateOpen(false);
+      downloadExecutiveAuditPdf(inputs, results);
+    } catch {
+      setLeadError("Network error while saving your email. Please try again or skip below.");
+    } finally {
+      setGateSubmitting(false);
+    }
   };
 
   const handleGateSkip = () => {
@@ -529,28 +561,40 @@ export function ExecutiveReportClient() {
                   id="gate-work-email"
                   type="email"
                   required
+                  disabled={gateSubmitting}
                   value={leadEmail}
                   onChange={(e) => setLeadEmail(e.target.value)}
                   placeholder="finance@company.com"
-                  className="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:outline-none focus:ring-1 focus:ring-zinc-950"
+                  className="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:outline-none focus:ring-1 focus:ring-zinc-950 disabled:opacity-60"
                 />
                 {leadError && <p className="mt-1 text-xs text-rose-600">{leadError}</p>}
               </div>
 
               <button
                 type="submit"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-950 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-zinc-800"
+                disabled={gateSubmitting}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-950 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-70"
               >
-                <Download className="h-4 w-4" />
-                <span>Unlock &amp; Download Q1 PDF</span>
+                {gateSubmitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Unlocking PDF...</span>
+                  </>
+                ) : (
+                  <>
+                    <Download className="h-4 w-4" />
+                    <span>Unlock &amp; Download Q1 PDF</span>
+                  </>
+                )}
               </button>
             </form>
 
             <div className="mt-3 text-center">
               <button
                 type="button"
+                disabled={gateSubmitting}
                 onClick={handleGateSkip}
-                className="text-xs font-medium text-zinc-500 underline-offset-2 transition hover:text-zinc-800 hover:underline"
+                className="text-xs font-medium text-zinc-500 underline-offset-2 transition hover:text-zinc-800 hover:underline disabled:opacity-50"
               >
                 Skip for now &amp; download directly
               </button>

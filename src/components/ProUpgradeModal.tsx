@@ -1,8 +1,17 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { X, CheckCircle2, ArrowRight, ChevronDown, ShieldCheck, Sparkles } from "lucide-react";
-import { saveWaitlistEntry } from "@/lib/storage";
+import {
+  X,
+  CheckCircle2,
+  ArrowRight,
+  ChevronDown,
+  Loader2,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
+import { loadAuditInputs, saveWaitlistEntry } from "@/lib/storage";
+import { calculateAudit } from "@/lib/calculations";
 
 interface ProUpgradeModalProps {
   isOpen: boolean;
@@ -29,13 +38,14 @@ export function ProUpgradeModal({
 }: ProUpgradeModalProps) {
   const [email, setEmail] = useState("");
   const [companySize, setCompanySize] = useState(COMPANY_SIZES[1]);
+  const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !submitting) {
         setSubmitted(false);
         setEmail("");
         setError("");
@@ -44,28 +54,62 @@ export function ProUpgradeModal({
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, submitting]);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = email.trim();
-    if (!trimmed || !trimmed.includes("@") || !trimmed.includes(".")) {
+    if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(trimmed)) {
       setError("Please enter a valid work email address.");
       return;
     }
+
     setError("");
-    saveWaitlistEntry({
-      email: trimmed,
-      companySize,
-      source,
-      createdAt: new Date().toISOString(),
-    });
-    setSubmitted(true);
+    setSubmitting(true);
+
+    try {
+      const currentInputs = loadAuditInputs();
+      const currentResults = calculateAudit(currentInputs);
+
+      const response = await fetch("/api/leads", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: trimmed,
+          source: "pro_waitlist",
+          companySize,
+          annualBurn: Math.round(currentResults.totalAnnualBurn),
+          ghostSpend: Math.round(currentResults.annualGhostSpend),
+          tier: `${currentResults.benchmarkTier.percentileLabel} • ${currentResults.benchmarkTier.label}`,
+          context: source,
+        }),
+      });
+
+      const data = (await response.json().catch(() => ({}))) as { error?: string };
+      if (!response.ok) {
+        setError(data.error || "Unable to submit right now. Please try again.");
+        setSubmitting(false);
+        return;
+      }
+
+      saveWaitlistEntry({
+        email: trimmed,
+        companySize,
+        source,
+        createdAt: new Date().toISOString(),
+      });
+      setSubmitted(true);
+    } catch {
+      setError("Network error while saving your request. Please try again.");
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const handleClose = () => {
+    if (submitting) return;
     setSubmitted(false);
     setEmail("");
     setError("");
@@ -154,10 +198,11 @@ export function ProUpgradeModal({
                   id="pro-work-email"
                   type="email"
                   required
+                  disabled={submitting}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="alex@company.com"
-                  className="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:outline-none focus:ring-1 focus:ring-zinc-950"
+                  className="mt-1 block w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-950 placeholder:text-zinc-400 focus:border-zinc-950 focus:outline-none focus:ring-1 focus:ring-zinc-950 disabled:opacity-60"
                 />
                 {error && <p className="mt-1 text-xs text-rose-600">{error}</p>}
               </div>
@@ -172,9 +217,10 @@ export function ProUpgradeModal({
                 <div className="relative mt-1">
                   <select
                     id="pro-company-size"
+                    disabled={submitting}
                     value={companySize}
                     onChange={(e) => setCompanySize(e.target.value)}
-                    className="block w-full appearance-none rounded-lg border border-zinc-300 bg-white py-2 pl-3 pr-9 text-sm text-zinc-950 focus:border-zinc-950 focus:outline-none focus:ring-1 focus:ring-zinc-950"
+                    className="block w-full appearance-none rounded-lg border border-zinc-300 bg-white py-2 pl-3 pr-9 text-sm text-zinc-950 focus:border-zinc-950 focus:outline-none focus:ring-1 focus:ring-zinc-950 disabled:opacity-60"
                   >
                     {COMPANY_SIZES.map((size) => (
                       <option key={size} value={size}>
@@ -188,10 +234,20 @@ export function ProUpgradeModal({
 
               <button
                 type="submit"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-950 px-4 py-2.5 text-sm font-medium text-white shadow-subtle transition hover:bg-zinc-800"
+                disabled={submitting}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-950 px-4 py-2.5 text-sm font-medium text-white shadow-subtle transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-70"
               >
-                <span>Request Pro Early Access</span>
-                <ArrowRight className="h-4 w-4" />
+                {submitting ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <span>Reserving access...</span>
+                  </>
+                ) : (
+                  <>
+                    <span>Request Pro Early Access</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </>
+                )}
               </button>
             </form>
 
